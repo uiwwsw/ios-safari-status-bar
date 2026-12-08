@@ -1,55 +1,32 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  mountStatusBar,
-  pushStatusBarOverlay,
-  setStatusBarColor,
-  type StatusBarOptions,
-} from "./index.js";
+import { mountStatusBar, setStatusBarColor, type StatusBarOptions } from "./index.js";
 
 export {
+  compositeColor,
   getStatusBarState,
-  isTopEdgeVisible,
   mixWithBlack,
+  parseColor,
+  readTopEdgeColors,
+  refreshStatusBar,
+  resolveStackColor,
+  STATUS_BAR_ATTRIBUTE,
   subscribeStatusBar,
 } from "./index.js";
-export type { OverlayOptions, StatusBarOptions, StatusBarState } from "./index.js";
+export type { StatusBarOptions, StatusBarState } from "./index.js";
 
-/** Mount once near the root. Paints the status bar strip. */
-export function IosStatusBarHost({
-  baseZIndex,
-  fallbackColor,
-  height,
-  syncThemeColor,
-}: StatusBarOptions) {
+/** Mount once near the root. Starts auto mode. */
+export function IosStatusBarHost({ fallbackColor, height, syncThemeColor }: StatusBarOptions) {
   useEffect(
-    () => mountStatusBar({ baseZIndex, fallbackColor, height, syncThemeColor }),
-    [baseZIndex, fallbackColor, height, syncThemeColor],
+    () => mountStatusBar({ fallbackColor, height, syncThemeColor }),
+    [fallbackColor, height, syncThemeColor],
   );
   return null;
 }
 
-/** Declare the status bar color while this component is mounted. */
+/** Override the detected surface color while this component is mounted. Dims still apply on top. */
 export function IosStatusBar({ color }: Readonly<{ color: string }>) {
   useEffect(() => setStatusBarColor(color), [color]);
   return null;
-}
-
-/** Darken the status bar while `active` is true, matching a dim at `zIndex`. */
-export function useIosStatusBarOverlay({
-  active,
-  element,
-  opacity,
-  zIndex,
-}: Readonly<{
-  active: boolean;
-  element?: Element | null;
-  opacity?: number;
-  zIndex: number;
-}>) {
-  useEffect(() => {
-    if (!active) return;
-    return pushStatusBarOverlay({ element, opacity, zIndex });
-  }, [active, element, opacity, zIndex]);
 }
