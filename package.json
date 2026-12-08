@@ -1,0 +1,62 @@
+{
+  "name": "ios-safari-status-bar",
+  "version": "0.1.0",
+  "description": "Tint the iOS Safari 26+ status bar from your page, including dynamic changes such as modal dims.",
+  "keywords": [
+    "ios",
+    "safari",
+    "status-bar",
+    "theme-color",
+    "safe-area",
+    "liquid-glass",
+    "react"
+  ],
+  "license": "MIT",
+  "author": "uiwwsw",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiwwsw/ios-safari-status-bar.git"
+  },
+  "homepage": "https://github.com/uiwwsw/ios-safari-status-bar#readme",
+  "bugs": "https://github.com/uiwwsw/ios-safari-status-bar/issues",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}
