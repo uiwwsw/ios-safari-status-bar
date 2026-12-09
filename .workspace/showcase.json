@@ -1,27 +1,31 @@
 {
   "schema": 1,
   "id": "ios-safari-status-bar",
-  "visibility": "private",
+  "visibility": "public",
   "name": "iOS Safari Status Bar",
   "en": "iOS Safari Status Bar",
   "category": "개발 도구",
   "symbol": "▔",
   "color": "#0090e2",
   "summary": "모달이 뜨면 iOS Safari 상태바도 같이 어두워진다",
-  "description": "iOS Safari 26부터 상태바 색은 화면 맨 위 고정 요소에서 정해지고, 딤이 떠도 바뀌지 않는다. 맨 위에 무엇이 있는지 읽어 딤이 걸린 색을 계산하고, 화면을 가리지 않는 띠로 상태바에 전달하는 npm 패키지.",
+  "description": "iOS Safari 26부터 상태바 색은 화면 맨 위 고정 요소에서 정해지고, 모달이 떠도 바뀌지 않는다. 루트에 한 줄을 넣으면 지금 쓰는 모달 라이브러리 그대로 상태바가 화면과 같이 어두워지는 npm 패키지.",
   "features": [
-    "딤, dialog, popover가 뜨면 상태바도 같은 색으로",
+    "지금 쓰는 모달 그대로: Radix, Vaul, Headless UI",
+    "기본 dialog와 popover의 backdrop도",
     "페이드 중에도 화면과 같이 변한다",
     "화면을 가리지 않고 레이아웃도 그대로",
-    "루트에 한 줄만 넣으면 자동으로 동작",
-    "React 컴포넌트와 일반 함수 둘 다 제공"
+    "루트에 한 줄, React와 일반 함수 둘 다"
   ],
-  "status": "development",
+  "status": "ready",
   "page": {
     "problem": "모달을 띄워도 상태바만 밝게 남는다",
     "applicationCategory": "DeveloperApplication"
   },
   "links": [
+    {
+      "platform": "web",
+      "url": "https://uiwwsw.github.io/ios-safari-status-bar/"
+    },
     {
       "platform": "source",
       "url": "https://github.com/uiwwsw/ios-safari-status-bar"
@@ -29,6 +33,6 @@
   ],
   "evidence": {
     "verifiedAt": "2026-12-09",
-    "note": "Checked in Safari on the iOS 27 simulator: class, opacity, <dialog>, popover and fading dims tint the status bar to the dimmed header color and restore it on close. Not yet on npm."
+    "note": "Checked in Safari on the iOS 27 simulator with the demo in demo/: plain overlay, opacity overlay, Radix Dialog, Vaul, Headless UI, native <dialog> and popover all tint the status bar to the dimmed header color, and it returns on close. Not on npm yet and the demo is not live yet; both ride the next release windows, so status is ready, not live."
   }
 }

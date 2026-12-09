@@ -1,27 +1,41 @@
 # ios-safari-status-bar
 
-Tint the iOS Safari 26+ status bar from your page, including dynamic changes such as a modal dim.
+Open a modal in iOS Safari 26 and the page darkens, but the status bar keeps the color of your header. Add one line and it darkens with the page.
 
-## Why
+```tsx
+<IosStatusBarHost />
+```
 
-iOS Safari 26 ignores `<meta name="theme-color">`. It colors the status bar from the `background-color` of the fixed or sticky element at the top edge of the page. A translucent full-screen layer (a modal dim) and the `::backdrop` of a `<dialog>` count as dimming layers there: Safari keeps the color it already had, so the status bar stays bright while the page under it darkens.
+It works with the modal you already have. Nothing is wrapped and no props are added. Checked in Safari on the iOS 27 simulator with:
 
-This package reads what is at the top edge (headers, dims, dialogs, popovers), flattens the translucent layers into one opaque color, and keeps a strip on top that carries it. Safari reads the CSS value, not the painted pixels, so the strip uses `background-clip: text` and covers nothing: the page shows through as it is, with no screenshot or copy of the content.
+- Radix Dialog (`@radix-ui/react-dialog`, which shadcn/ui builds on)
+- Vaul drawers
+- Headless UI Dialog
+- the native `<dialog>` and the `popover` attribute, with their `::backdrop`
+- a plain fixed overlay, with an alpha color or with `opacity`
 
-What it handles:
+[Try the demo on an iPhone](https://uiwwsw.github.io/ios-safari-status-bar/): open each modal with sync on and off. The source is in [`demo/`](demo).
+
+## Why the status bar stays bright
+
+iOS Safari 26 ignores `<meta name="theme-color">`. It colors the status bar from the `background-color` of the fixed or sticky element at the top edge of the page. A translucent full-screen layer (a modal dim) and the `::backdrop` of a `<dialog>` count as dimming layers there: Safari keeps the color it already had.
+
+## What this does
+
+It reads what is at the top edge (headers, dims, dialogs, popovers), flattens the translucent layers into the one color you see there, and keeps a strip on top that carries it. Safari reads the CSS value, not the painted pixels, so the strip uses `background-clip: text` and covers nothing. Your header shows through as it is.
 
 - Dims with an alpha color (`rgba(0, 0, 0, 0.6)`) and dims with `opacity`, on the layer or an ancestor.
-- Modal `<dialog>` and popover backdrops. They sit above every `z-index`, so while one is open the strip joins the top layer as a manual popover. The page behind a modal dialog is still read although the dialog makes it inert.
+- Modal `<dialog>` and popover backdrops. They sit above every `z-index`, so while one is open the strip joins the top layer as a manual popover.
+- The page behind a modal is still read when the modal hides it from hit testing (`inert`, or `pointer-events: none` on `body`).
 - Fades. While a transition or a finite animation runs, the top edge is read every frame, so the status bar darkens along with the dim.
 
 The strip is `position: fixed` (no layout change), at least 11px tall and as wide as the viewport (Safari skips anything 10px or less, or narrower than 90% of the viewport), `z-index: 2147483647` and `pointer-events: none` (taps pass through). It is replaced with a new element on every change so Safari samples it again.
 
-Limits:
+## Limits
 
-- A dim with `pointer-events: none` is not seen, because the browser leaves it out of hit testing.
+- A dim that itself has `pointer-events: none` is not seen, because the browser leaves it out of hit testing.
 - The color is read at the horizontal center of the top edge.
-- This relies on Safari behavior that Apple does not document. It was checked in Safari on the iOS 27 simulator; check it on the iOS versions you support.
-
+- This relies on Safari behavior that Apple does not document. Check it on the iOS versions you support.
 
 ## Install
 

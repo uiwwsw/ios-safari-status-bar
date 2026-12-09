@@ -206,28 +206,43 @@ function paintedOpacity(element: Element, view: Window) {
  * Background colors at the top edge of `doc`, frontmost first, ending with the page background.
  * The strip itself is excluded. Opacity on a layer or its ancestors is folded into its alpha.
  * The `::backdrop` of modal dialogs and open popovers is included, and the page behind a modal
- * dialog is still read although the dialog makes it inert.
+ * is still read although the modal hides it from hit testing.
  */
 export function readTopEdgeColors(doc: Document = document) {
   const view = doc.defaultView ?? window;
   const x = view.innerWidth / 2;
   const y = 1;
+  const covers = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    return box.top <= y && box.bottom >= y && box.left <= x && box.right >= x;
+  };
   const topLayer = topLayerElements(doc);
   const hits = doc.elementsFromPoint(x, y).filter((element) => {
     if (element.hasAttribute(STATUS_BAR_ATTRIBUTE)) return false;
     // A point on a ::backdrop reports its dialog, whose own box may be elsewhere.
-    const box = element.getBoundingClientRect();
-    return box.top <= y && box.bottom >= y && box.left <= x && box.right >= x;
+    return covers(element);
   });
   const inTopLayer = hits.filter((hit) => topLayer.some((element) => element.contains(hit)));
   let page = hits.filter((hit) => !inTopLayer.includes(hit));
-  if (topLayer.some(isModal)) {
-    // A modal dialog makes the page inert, which hides it from hit testing. Use the elements
-    // that were at the top edge before it opened and read their current colors.
-    const before = (lastPageStack.get(doc) ?? []).filter((element) => element.isConnected);
-    if (before.length > 0) page = before;
-  } else {
+  // An open modal hides the page from hit testing: a modal dialog makes it inert, and dialog
+  // libraries set `inert` or `pointer-events: none` on it. Elements that were at the top edge
+  // before and are only hidden in that way are still what the eye sees there, so keep them.
+  const modalOpen = topLayer.some(isModal);
+  const before = lastPageStack.get(doc) ?? [];
+  const hidden = before.filter(
+    (element) =>
+      element.isConnected &&
+      !page.includes(element) &&
+      covers(element) &&
+      (modalOpen ||
+        element.closest("[inert]") !== null ||
+        view.getComputedStyle(element).pointerEvents === "none"),
+  );
+  if (hidden.length === 0) {
     lastPageStack.set(doc, page);
+  } else {
+    const kept = before.filter((element) => page.includes(element) || hidden.includes(element));
+    page = [...page.filter((element) => !before.includes(element)), ...kept];
   }
   const background = (element: Element) =>
     withOpacity(view.getComputedStyle(element).backgroundColor, paintedOpacity(element, view));
@@ -400,7 +415,9 @@ function watch() {
  * Calling it again only updates the options.
  */
 export function mountStatusBar(nextOptions: StatusBarOptions = {}) {
-  options = { ...options, ...nextOptions };
+  // An option passed as `undefined` (a React prop left out) keeps the current value.
+  const given = Object.entries(nextOptions).filter(([, value]) => value !== undefined);
+  options = { ...options, ...Object.fromEntries(given) };
   mountCount += 1;
   if (typeof window !== "undefined") {
     stopWatching ??= watch();

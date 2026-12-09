@@ -1,4 +1,13 @@
 {
-  "description": "Tint the iOS Safari 26+ status bar from your page. Modal dims, <dialog> and popover backdrops and fades darken it too, through an invisible strip that covers nothing.",
-  "topics": ["ios", "safari", "status-bar", "theme-color", "modal", "dialog", "react"]
+  "description": "Make the iOS Safari 26+ status bar darken with the page when a modal opens. One line, and it works with the dialog library you already use: Radix, Vaul, Headless UI, native <dialog> and popover.",
+  "homepage": "https://uiwwsw.github.io/ios-safari-status-bar/",
+  "topics": [
+    "ios",
+    "safari",
+    "status-bar",
+    "theme-color",
+    "modal",
+    "dialog",
+    "react"
+  ]
 }

@@ -1,14 +1,20 @@
 {
   "name": "ios-safari-status-bar",
   "version": "0.1.0",
-  "description": "Tint the iOS Safari 26+ status bar from your page, including dynamic changes such as modal dims.",
+  "description": "Make the iOS Safari 26+ status bar darken with the page when a modal opens. One line, works with the dialog library you already use.",
   "keywords": [
     "ios",
+    "ios-26",
     "safari",
     "status-bar",
     "theme-color",
-    "safe-area",
-    "liquid-glass",
+    "modal",
+    "dialog",
+    "overlay",
+    "backdrop",
+    "radix",
+    "vaul",
+    "headless-ui",
     "react"
   ],
   "license": "MIT",
@@ -17,7 +23,7 @@
     "type": "git",
     "url": "git+https://github.com/uiwwsw/ios-safari-status-bar.git"
   },
-  "homepage": "https://github.com/uiwwsw/ios-safari-status-bar#readme",
+  "homepage": "https://uiwwsw.github.io/ios-safari-status-bar/",
   "bugs": "https://github.com/uiwwsw/ios-safari-status-bar/issues",
   "type": "module",
   "sideEffects": false,
@@ -44,7 +50,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test test/*.test.mjs",
-    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+    "prepublishOnly": "npm run check",
+    "check": "npm run typecheck && npm run build && npm test"
   },
   "peerDependencies": {
     "react": ">=18"
