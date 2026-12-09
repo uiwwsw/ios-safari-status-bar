@@ -4,10 +4,12 @@
   "execution": "agent",
   "verify": [
     "npm ci",
-    "npm run typecheck",
-    "npm run build",
-    "npm test"
+    "npm run check",
+    "npm --prefix demo ci",
+    "npm --prefix demo run build"
   ],
   "deploy": [],
-  "healthchecks": []
+  "healthchecks": [
+    "https://uiwwsw.github.io/ios-safari-status-bar/"
+  ]
 }
