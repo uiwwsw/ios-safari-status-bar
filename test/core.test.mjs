@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compositeColor, mixWithBlack, resolveStackColor } from "../dist/index.js";
+import { compositeColor, mixWithBlack, resolveStackColor, withOpacity } from "../dist/index.js";
 
 test("mixWithBlack darkens like a black dim of the given opacity", () => {
   assert.equal(mixWithBlack("#ffffff", 0.6), "rgb(102, 102, 102)");
@@ -42,6 +42,20 @@ test("a manual color replaces the surface but dims still apply", () => {
   });
   assert.deepEqual(
     resolveStackColor(["rgba(0, 0, 0, 0.6)", "rgb(0, 144, 226)"], "#fff", "#ffffff"),
+    { color: "rgb(102, 102, 102)", dimmed: true },
+  );
+});
+
+test("withOpacity applies opacity to parsed colors and returns original for unparsable or opacity >= 1", () => {
+  assert.equal(withOpacity("#000000", 0.6), "rgba(0, 0, 0, 0.6)");
+  assert.equal(withOpacity("rgba(0, 0, 0, 0.5)", 0.5), "rgba(0, 0, 0, 0.25)");
+  assert.equal(withOpacity("#fff", 1), "#fff");
+  assert.equal(withOpacity("var(--x)", 0.5), "var(--x)");
+});
+
+test("resolveStackColor with withOpacity produces correct result", () => {
+  assert.deepEqual(
+    resolveStackColor([withOpacity("#000000", 0.6), "#ffffff"], "#ffffff"),
     { color: "rgb(102, 102, 102)", dimmed: true },
   );
 });

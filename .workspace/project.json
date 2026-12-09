@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "runtime": "library",
+  "execution": "agent",
+  "verify": [
+    "npm ci",
+    "npm run typecheck",
+    "npm run build",
+    "npm test"
+  ],
+  "deploy": [],
+  "healthchecks": []
+}

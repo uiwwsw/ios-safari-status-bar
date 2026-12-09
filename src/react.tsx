@@ -13,6 +13,7 @@ export {
   resolveStackColor,
   STATUS_BAR_ATTRIBUTE,
   subscribeStatusBar,
+  withOpacity,
 } from "./index.js";
 export type { StatusBarOptions, StatusBarState } from "./index.js";
 

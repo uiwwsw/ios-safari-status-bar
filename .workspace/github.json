@@ -1,0 +1,4 @@
+{
+  "description": "Tint the iOS Safari 26+ status bar from your page. Modal dims, <dialog> and popover backdrops and fades darken it too, through an invisible strip that covers nothing.",
+  "topics": ["ios", "safari", "status-bar", "theme-color", "modal", "dialog", "react"]
+}
