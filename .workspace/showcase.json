@@ -32,7 +32,7 @@
     }
   ],
   "evidence": {
-    "verifiedAt": "2026-12-09",
-    "note": "Checked in Safari on the iOS 27 simulator with the demo in demo/: plain overlay, opacity overlay, Radix Dialog, Vaul, Headless UI, native <dialog> and popover all tint the status bar to the dimmed header color, and it returns on close. Not on npm yet and the demo is not live yet; both ride the next release windows (demo on Vercel), so status is ready, not live."
+    "verifiedAt": "2026-12-10",
+    "note": "The demo at ios-safari-status-bar.vercel.app returns 200, deployed 2026-12-10 (#3). Earlier simulator check of Radix, Vaul, Headless UI, native <dialog> and popover still holds. The package is still not on npm (npm view returns 404), so status stays ready. GitHub homepage dropped because it equals the web link."
   }
 }
