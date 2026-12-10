@@ -14,7 +14,7 @@ It works with the modal you already have. Nothing is wrapped and no props are ad
 - the native `<dialog>` and the `popover` attribute, with their `::backdrop`
 - a plain fixed overlay, with an alpha color or with `opacity`
 
-[Try the demo on an iPhone](https://uiwwsw.github.io/ios-safari-status-bar/): open each modal with sync on and off. The source is in [`demo/`](demo).
+[Try the demo on an iPhone](https://ios-safari-status-bar.vercel.app/): open each modal with sync on and off. The source is in [`demo/`](demo).
 
 ## Why the status bar stays bright
 

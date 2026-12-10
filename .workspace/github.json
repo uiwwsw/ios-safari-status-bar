@@ -1,6 +1,6 @@
 {
   "description": "Make the iOS Safari 26+ status bar darken with the page when a modal opens. One line, and it works with the dialog library you already use: Radix, Vaul, Headless UI, native <dialog> and popover.",
-  "homepage": "https://uiwwsw.github.io/ios-safari-status-bar/",
+  "homepage": "https://ios-safari-status-bar.vercel.app/",
   "topics": [
     "ios",
     "safari",

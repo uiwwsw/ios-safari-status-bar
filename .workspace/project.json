@@ -10,6 +10,6 @@
   ],
   "deploy": [],
   "healthchecks": [
-    "https://uiwwsw.github.io/ios-safari-status-bar/"
+    "https://ios-safari-status-bar.vercel.app/"
   ]
 }
