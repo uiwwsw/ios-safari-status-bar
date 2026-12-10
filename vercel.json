@@ -1,0 +1,24 @@
+{
+  "git": {
+    "deploymentEnabled": false
+  },
+  "framework": "vite",
+  "installCommand": "npm ci --prefix demo",
+  "buildCommand": "npm --prefix demo run build",
+  "outputDirectory": "demo/dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

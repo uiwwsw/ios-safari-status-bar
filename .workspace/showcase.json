@@ -24,7 +24,7 @@
   "links": [
     {
       "platform": "web",
-      "url": "https://uiwwsw.github.io/ios-safari-status-bar/"
+      "url": "https://ios-safari-status-bar.vercel.app/"
     },
     {
       "platform": "source",
@@ -33,6 +33,6 @@
   ],
   "evidence": {
     "verifiedAt": "2026-12-09",
-    "note": "Checked in Safari on the iOS 27 simulator with the demo in demo/: plain overlay, opacity overlay, Radix Dialog, Vaul, Headless UI, native <dialog> and popover all tint the status bar to the dimmed header color, and it returns on close. Not on npm yet and the demo is not live yet; both ride the next release windows, so status is ready, not live."
+    "note": "Checked in Safari on the iOS 27 simulator with the demo in demo/: plain overlay, opacity overlay, Radix Dialog, Vaul, Headless UI, native <dialog> and popover all tint the status bar to the dimmed header color, and it returns on close. Not on npm yet and the demo is not live yet; both ride the next release windows (demo on Vercel), so status is ready, not live."
   }
 }
