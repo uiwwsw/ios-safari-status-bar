@@ -12,7 +12,7 @@
   "features": [
     "지금 쓰는 모달 그대로: Radix, Vaul, Headless UI",
     "기본 dialog와 popover의 backdrop도",
-    "페이드 중에도 화면과 같이 변한다",
+    "페이드 중에는 기본 배경막의 투명도까지 반영",
     "화면을 가리지 않고 레이아웃도 그대로",
     "루트에 한 줄, React와 일반 함수 둘 다"
   ],

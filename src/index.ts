@@ -249,7 +249,10 @@ export function readTopEdgeColors(doc: Document = document) {
   return [
     ...inTopLayer.map(background),
     ...topLayer
-      .map((element) => view.getComputedStyle(element, "::backdrop").backgroundColor)
+      .map((element) => {
+        const backdrop = view.getComputedStyle(element, "::backdrop");
+        return withOpacity(backdrop.backgroundColor, Number(backdrop.opacity || 1));
+      })
       .reverse(),
     ...page.map(background),
     view.getComputedStyle(doc.body).backgroundColor,
