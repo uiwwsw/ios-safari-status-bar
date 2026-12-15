@@ -12,8 +12,8 @@
     "paths": {
       "react": ["./node_modules/@types/react"],
       "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
-      "ios-safari-status-bar": ["../src/index.ts"],
-      "ios-safari-status-bar/react": ["../src/react.tsx"]
+      "@uiwwsw/ios-safari-status-bar": ["../src/index.ts"],
+      "@uiwwsw/ios-safari-status-bar/react": ["../src/react.tsx"]
     }
   },
   "include": ["src"]

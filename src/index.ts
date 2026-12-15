@@ -1,5 +1,5 @@
 /**
- * ios-safari-status-bar
+ * @uiwwsw/ios-safari-status-bar
  *
  * iOS Safari 26+ no longer reads `<meta name="theme-color">`. It tints the status bar from the
  * background-color of the fixed/sticky element at the top edge that is more than 10px tall and

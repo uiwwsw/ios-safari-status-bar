@@ -1,4 +1,4 @@
-# ios-safari-status-bar
+# @uiwwsw/ios-safari-status-bar
 
 Open a modal in iOS Safari 26 and the page darkens, but the status bar keeps the color of your header. Add one line and it darkens with the page.
 
@@ -40,13 +40,13 @@ The strip is `position: fixed` (no layout change), at least 11px tall and as wid
 ## Install
 
 ```sh
-npm install ios-safari-status-bar
+npm install @uiwwsw/ios-safari-status-bar
 ```
 
 ## React
 
 ```tsx
-import { IosStatusBar, IosStatusBarHost } from "ios-safari-status-bar/react";
+import { IosStatusBar, IosStatusBarHost } from "@uiwwsw/ios-safari-status-bar/react";
 
 // Once near the root: auto mode. Dims and popups are picked up on their own.
 <IosStatusBarHost />
@@ -58,10 +58,25 @@ import { IosStatusBar, IosStatusBarHost } from "ios-safari-status-bar/react";
 ## Without a framework
 
 ```js
-import { mountStatusBar, setStatusBarColor } from "ios-safari-status-bar";
+import { mountStatusBar, setStatusBarColor } from "@uiwwsw/ios-safari-status-bar";
 
 const stop = mountStatusBar();
 const release = setStatusBarColor("#ffffff"); // optional override
+```
+
+## Migration from unscoped package
+
+If you were using the unscoped `ios-safari-status-bar` package, switch to the scoped name when it is published:
+
+```sh
+npm install @uiwwsw/ios-safari-status-bar && npm uninstall ios-safari-status-bar
+```
+
+Then update your imports:
+
+```diff
+-import { IosStatusBarHost } from "ios-safari-status-bar/react";
++import { IosStatusBarHost } from "@uiwwsw/ios-safari-status-bar/react";
 ```
 
 ## API

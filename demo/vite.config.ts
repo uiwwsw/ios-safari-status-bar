@@ -9,11 +9,11 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: "ios-safari-status-bar/react",
+        find: "@uiwwsw/ios-safari-status-bar/react",
         replacement: fileURLToPath(new URL("../src/react.tsx", import.meta.url)),
       },
       {
-        find: "ios-safari-status-bar",
+        find: "@uiwwsw/ios-safari-status-bar",
         replacement: fileURLToPath(new URL("../src/index.ts", import.meta.url)),
       },
     ],

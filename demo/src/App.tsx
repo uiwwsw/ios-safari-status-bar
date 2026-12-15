@@ -6,7 +6,7 @@ import {
   getStatusBarState,
   IosStatusBarHost,
   subscribeStatusBar,
-} from "ios-safari-status-bar/react";
+} from "@uiwwsw/ios-safari-status-bar/react";
 
 const MODALS = [
   { id: "overlay", name: "Plain overlay", detail: "a fixed div with rgba(0, 0, 0, 0.5)" },
@@ -84,7 +84,7 @@ export function App() {
     <>
       {sync ? <IosStatusBarHost /> : null}
       <header className="bar">
-        <span className="brand">ios-safari-status-bar</span>
+        <span className="brand">@uiwwsw/ios-safari-status-bar</span>
         <label className="switch">
           <input type="checkbox" checked={sync} onChange={(event) => setSync(event.target.checked)} />
           Sync
@@ -112,10 +112,10 @@ export function App() {
 
         <h2>Add it to your app</h2>
         <pre>
-          <code>{`npm install ios-safari-status-bar`}</code>
+          <code>{`npm install @uiwwsw/ios-safari-status-bar`}</code>
         </pre>
         <pre>
-          <code>{`import { IosStatusBarHost } from "ios-safari-status-bar/react";
+          <code>{`import { IosStatusBarHost } from "@uiwwsw/ios-safari-status-bar/react";
 
 // Once, near the root.
 <IosStatusBarHost />`}</code>

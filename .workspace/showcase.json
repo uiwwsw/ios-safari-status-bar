@@ -8,7 +8,7 @@
   "symbol": "▔",
   "color": "#0090e2",
   "summary": "모달이 뜨면 iOS Safari 상태바도 같이 어두워진다",
-  "description": "iOS Safari 26부터 상태바 색은 화면 맨 위 고정 요소에서 정해지고, 모달이 떠도 바뀌지 않는다. 루트에 한 줄을 넣으면 지금 쓰는 모달 라이브러리 그대로 상태바가 화면과 같이 어두워지는 npm 패키지.",
+  "description": "iOS Safari 26부터 상태바 색은 화면 맨 위 고정 요소에서 정해지고, 모달이 떠도 바뀌지 않는다. 루트에 한 줄을 넣으면 지금 쓰는 모달 라이브러리 그대로 상태바가 화면과 같이 어두워지는 npm 패키지(@uiwwsw/ios-safari-status-bar).",
   "features": [
     "지금 쓰는 모달 그대로: Radix, Vaul, Headless UI",
     "기본 dialog와 popover의 backdrop도",
@@ -33,6 +33,6 @@
   ],
   "evidence": {
     "verifiedAt": "2026-12-10",
-    "note": "The demo at ios-safari-status-bar.vercel.app returns 200, deployed 2026-12-10 (#3). Earlier simulator check of Radix, Vaul, Headless UI, native <dialog> and popover still holds. The package is still not on npm (npm view returns 404), so status stays ready. GitHub homepage dropped because it equals the web link."
+    "note": "The demo at ios-safari-status-bar.vercel.app returns 200, deployed 2026-12-10 (#3). Earlier simulator check of Radix, Vaul, Headless UI, native <dialog> and popover still holds."
   }
 }
