@@ -1,5 +1,5 @@
 {
-  "name": "ios-safari-status-bar",
+  "name": "@uiwwsw/ios-safari-status-bar",
   "version": "0.1.0",
   "description": "Make the iOS Safari 26+ status bar darken with the page when a modal opens. One line, works with the dialog library you already use.",
   "keywords": [

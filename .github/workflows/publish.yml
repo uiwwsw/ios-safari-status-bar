@@ -48,3 +48,18 @@ jobs:
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Announce the scoped package on the legacy npm listing
+        shell: bash
+        run: |
+          legacy='ios-safari-status-bar@0.1.0'
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          message="Moved to $name. Install it and update your imports to use the scoped name."
+          npm view "$name@$version" version | grep -Fx "$version"
+          previous=$(npm view "$legacy" deprecated)
+          if [ "$previous" != "$message" ]; then
+            npm deprecate "$legacy" "$message"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
