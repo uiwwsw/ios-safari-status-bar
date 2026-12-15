@@ -27,7 +27,7 @@ It reads what is at the top edge (headers, dims, dialogs, popovers), flattens th
 - Dims with an alpha color (`rgba(0, 0, 0, 0.6)`) and dims with `opacity`, on the layer or an ancestor.
 - Modal `<dialog>` and popover backdrops. They sit above every `z-index`, so while one is open the strip joins the top layer as a manual popover.
 - The page behind a modal is still read when the modal hides it from hit testing (`inert`, or `pointer-events: none` on `body`).
-- Fades. While a transition or a finite animation runs, the top edge is read every frame, so the status bar darkens along with the dim.
+- Fades. While a transition or a finite animation runs, the top edge is read every frame, including opacity changes on native backdrops. Safari controls when those colors appear in its browser chrome.
 
 The strip is `position: fixed` (no layout change), at least 11px tall and as wide as the viewport (Safari skips anything 10px or less, or narrower than 90% of the viewport), `z-index: 2147483647` and `pointer-events: none` (taps pass through). It is replaced with a new element on every change so Safari samples it again.
 

@@ -222,8 +222,13 @@ pre {
   animation: fade-half 400ms ease-out;
 }
 
-.radix-overlay {
+.radix-overlay[data-state="open"],
+.native::backdrop {
   animation: fade 250ms ease-out;
+}
+
+.radix-overlay[data-state="closed"] {
+  animation: fade-out 250ms ease-out both;
 }
 
 .headless {
@@ -281,6 +286,12 @@ pre {
   }
 }
 
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes fade-half {
   from {
     opacity: 0;
@@ -289,7 +300,8 @@ pre {
 
 @media (prefers-reduced-motion: reduce) {
   .overlay-opacity,
-  .radix-overlay {
+  .radix-overlay[data-state],
+  .native::backdrop {
     animation: none;
   }
 

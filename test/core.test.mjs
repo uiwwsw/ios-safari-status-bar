@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compositeColor, mixWithBlack, resolveStackColor, withOpacity } from "../dist/index.js";
+import { compositeColor, mixWithBlack, readTopEdgeColors, resolveStackColor, withOpacity } from "../dist/index.js";
 
 test("mixWithBlack darkens like a black dim of the given opacity", () => {
   assert.equal(mixWithBlack("#ffffff", 0.6), "rgb(102, 102, 102)");
@@ -58,4 +58,29 @@ test("resolveStackColor with withOpacity produces correct result", () => {
     resolveStackColor([withOpacity("#000000", 0.6), "#ffffff"], "#ffffff"),
     { color: "rgb(102, 102, 102)", dimmed: true },
   );
+});
+
+test("a fading native backdrop contributes its painted opacity to the status bar", () => {
+  const body = {};
+  const root = {};
+  const dialog = { hasAttribute: () => false, matches: (selector) => selector === ":modal" };
+  const doc = {
+    body,
+    documentElement: root,
+    defaultView: {
+      innerWidth: 400,
+      getComputedStyle: (element, pseudo) => {
+        if (element === dialog && pseudo === "::backdrop") {
+          return { backgroundColor: "rgba(0, 0, 0, 0.5)", opacity: "0.5" };
+        }
+        return { backgroundColor: "rgb(255, 255, 255)" };
+      },
+    },
+    querySelectorAll: (selector) => (selector === "dialog:modal" ? [dialog] : []),
+    elementsFromPoint: () => [],
+  };
+  assert.deepEqual(resolveStackColor(readTopEdgeColors(doc), "#fff"), {
+    color: "rgb(191, 191, 191)",
+    dimmed: true,
+  });
 });
