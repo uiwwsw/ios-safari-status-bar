@@ -1,5 +1,5 @@
 {
-  "description": "Make the iOS Safari 26+ status bar follow modal backdrop fades, including native backdrop opacity. One line, and it works with the dialog library you already use: Radix, Vaul, Headless UI, native <dialog> and popover. npm package: @uiwwsw/ios-safari-status-bar.",
+  "description": "Sync the iOS Safari 26+ status bar and bottom toolbar with modal fades. Supports opacity overlays, native dialogs, popovers, Radix, Vaul and Headless UI. npm: @uiwwsw/ios-safari-status-bar",
   "topics": [
     "ios",
     "safari",

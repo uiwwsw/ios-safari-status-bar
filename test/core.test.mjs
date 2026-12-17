@@ -84,3 +84,41 @@ test("a fading native backdrop contributes its painted opacity to the status bar
     dimmed: true,
   });
 });
+
+test("a sheet keeps the header available when it returns to the top edge", () => {
+  let locked = false;
+  let top = 0;
+  const layer = (backgroundColor, y) => ({
+    backgroundColor,
+    isConnected: true,
+    hasAttribute: () => false,
+    closest: () => null,
+    getBoundingClientRect: () => ({ top: y(), bottom: y() + 60, left: 0, right: 400 }),
+  });
+  const header = layer("rgb(255, 216, 77)", () => top);
+  const dim = layer("rgba(0, 0, 0, 0.5)", () => 0);
+  const doc = {
+    body: {},
+    documentElement: {},
+    defaultView: {
+      innerWidth: 400,
+      getComputedStyle: (element) => ({
+        backgroundColor: element.backgroundColor ?? "#fff",
+        opacity: "1",
+        pointerEvents: locked && element !== dim ? "none" : "auto",
+      }),
+    },
+    querySelectorAll: () => [],
+    elementsFromPoint: () => locked ? [dim] : [header],
+  };
+  const read = () => resolveStackColor(readTopEdgeColors(doc), "#fff");
+  assert.equal(read().color, "rgb(255, 216, 77)");
+  locked = true;
+  assert.equal(read().color, "rgb(128, 108, 39)");
+  top = -100;
+  assert.equal(read().color, "rgb(128, 128, 128)");
+  top = 0;
+  assert.equal(read().color, "rgb(128, 108, 39)");
+  locked = false;
+  assert.equal(read().color, "rgb(255, 216, 77)");
+});

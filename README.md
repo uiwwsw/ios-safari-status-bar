@@ -20,6 +20,8 @@ It works with the modal you already have. Nothing is wrapped and no props are ad
 
 iOS Safari 26 ignores `<meta name="theme-color">`. It colors the status bar from the `background-color` of the fixed or sticky element at the top edge of the page. A translucent full-screen layer (a modal dim) and the `::backdrop` of a `<dialog>` count as dimming layers there: Safari keeps the color it already had.
 
+The bottom toolbar uses its own bottom-edge color, including opacity overlays. `viewport-fit=cover` is recommended; the actual tint is controlled by Safari.
+
 ## What this does
 
 It reads what is at the top edge (headers, dims, dialogs, popovers), flattens the translucent layers into the one color you see there, and keeps a strip on top that carries it. Safari reads the CSS value, not the painted pixels, so the strip uses `background-clip: text` and covers nothing. Your header shows through as it is.

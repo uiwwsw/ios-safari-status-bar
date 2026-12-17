@@ -48,10 +48,12 @@ let options: Required<StatusBarOptions> = {
   syncThemeColor: true,
 };
 let strip: HTMLElement | null = null;
+let bottomStrip: HTMLElement | null = null;
 let mountCount = 0;
 let frame = 0;
 let stopWatching: (() => void) | null = null;
 let state: StatusBarState = { color: options.fallbackColor, dimmed: false };
+let bottomState: StatusBarState = { color: options.fallbackColor, dimmed: false };
 let topLayer = 0;
 let backdropSheet: CSSStyleSheet | null = null;
 
@@ -168,6 +170,7 @@ export function resolveStackColor(
 }
 
 const lastPageStack = new WeakMap<Document, Element[]>();
+const lastBottomPageStack = new WeakMap<Document, Element[]>();
 
 /** Open modal dialogs and popovers (the top layer), in document order. The strip is excluded. */
 function topLayerElements(doc: Document) {
@@ -203,15 +206,15 @@ function paintedOpacity(element: Element, view: Window) {
 }
 
 /**
- * Background colors at the top edge of `doc`, frontmost first, ending with the page background.
+ * Background colors at the given edge of `doc`, frontmost first, ending with the page background.
  * The strip itself is excluded. Opacity on a layer or its ancestors is folded into its alpha.
  * The `::backdrop` of modal dialogs and open popovers is included, and the page behind a modal
  * is still read although the modal hides it from hit testing.
  */
-export function readTopEdgeColors(doc: Document = document) {
+function readEdgeColors(doc: Document, bottom: boolean) {
   const view = doc.defaultView ?? window;
   const x = view.innerWidth / 2;
-  const y = 1;
+  const y = bottom ? view.innerHeight - 1 : 1;
   const covers = (element: Element) => {
     const box = element.getBoundingClientRect();
     return box.top <= y && box.bottom >= y && box.left <= x && box.right >= x;
@@ -225,10 +228,12 @@ export function readTopEdgeColors(doc: Document = document) {
   const inTopLayer = hits.filter((hit) => topLayer.some((element) => element.contains(hit)));
   let page = hits.filter((hit) => !inTopLayer.includes(hit));
   // An open modal hides the page from hit testing: a modal dialog makes it inert, and dialog
-  // libraries set `inert` or `pointer-events: none` on it. Elements that were at the top edge
+  // libraries set `inert` or `pointer-events: none` on it. Elements that were at the edge
   // before and are only hidden in that way are still what the eye sees there, so keep them.
   const modalOpen = topLayer.some(isModal);
-  const before = lastPageStack.get(doc) ?? [];
+  const before = (bottom ? lastBottomPageStack : lastPageStack).get(doc) ?? [];
+  // Keep the pre-sheet stack even if a sticky header briefly leaves the viewport.
+  const pageLocked = view.getComputedStyle(doc.body).pointerEvents === "none";
   const hidden = before.filter(
     (element) =>
       element.isConnected &&
@@ -238,8 +243,8 @@ export function readTopEdgeColors(doc: Document = document) {
         element.closest("[inert]") !== null ||
         view.getComputedStyle(element).pointerEvents === "none"),
   );
-  if (hidden.length === 0) {
-    lastPageStack.set(doc, page);
+  if (hidden.length === 0 && !pageLocked) {
+    (bottom ? lastBottomPageStack : lastPageStack).set(doc, page);
   } else {
     const kept = before.filter((element) => page.includes(element) || hidden.includes(element));
     page = [...page.filter((element) => !before.includes(element)), ...kept];
@@ -260,8 +265,23 @@ export function readTopEdgeColors(doc: Document = document) {
   ];
 }
 
+/**
+ * Background colors at the top edge of `doc`, frontmost first, ending with the page background.
+ * The strip itself is excluded. Opacity on a layer or its ancestors is folded into its alpha.
+ * The `::backdrop` of modal dialogs and open popovers is included, and the page behind a modal
+ * is still read although the modal hides it from hit testing.
+ */
+export function readTopEdgeColors(doc: Document = document) {
+  return readEdgeColors(doc, false);
+}
+
+
 function readTopEdge(): StatusBarState {
   return resolveStackColor(readTopEdgeColors(), options.fallbackColor, manualColors.at(-1)?.color);
+}
+
+function readBottomEdge(): StatusBarState {
+  return resolveStackColor(readEdgeColors(document, true), options.fallbackColor);
 }
 
 function syncThemeColor(color: string) {
@@ -291,44 +311,72 @@ function removeStripBackdrop() {
   }
 }
 
-function render() {
-  // A new element on every change: Safari re-samples only when the top element changes.
+/** Creates a strip element with the given color and edge (top or bottom). */
+function createStrip(color: string, edge: "top" | "bottom", dimmed: boolean) {
   const next = document.createElement("div");
   next.setAttribute("aria-hidden", "true");
   next.setAttribute(STATUS_BAR_ATTRIBUTE, "");
-  if (state.dimmed) next.setAttribute("data-ios-status-bar-dimmed", "");
+  if (edge === "bottom") next.setAttribute("data-ios-status-bar-bottom", "");
+  if (dimmed) next.setAttribute("data-ios-status-bar-dimmed", "");
   next.style.cssText = [
     "position:fixed",
-    "top:0",
+    edge === "top" ? "top:0" : "bottom:0",
     "left:0",
     "right:0",
     `height:${options.height}`,
     `z-index:${MAX_Z_INDEX}`,
     "pointer-events:none",
     // Reset what `popover` would add when the strip joins the top layer.
-    "bottom:auto",
+    edge === "top" ? "bottom:auto" : "top:auto",
     "width:auto",
     "margin:0",
     "border:0",
     "padding:0",
     "overflow:visible",
     "color:transparent",
-    `background-color:${state.color}`,
+    `background-color:${color}`,
     // Opaque background-color for Safari to read, but no painted pixels on screen.
     "-webkit-background-clip:text",
     "background-clip:text",
   ].join(";");
-  if (strip?.isConnected) strip.replaceWith(next);
-  else document.body.appendChild(next);
-  strip = next;
-  if (topLayer > 0 && typeof next.showPopover === "function" && removeStripBackdrop()) {
+  return next;
+}
+
+function render() {
+  // A new element on every change: Safari re-samples only when the top element changes.
+  const topNext = createStrip(state.color, "top", state.dimmed);
+  if (strip?.isConnected) strip.replaceWith(topNext);
+  else document.body.appendChild(topNext);
+  strip = topNext;
+
+  // Leave Safari in control of the bottom toolbar outside a dim.
+  if (bottomState.dimmed) {
+    const bottomNext = createStrip(bottomState.color, "bottom", bottomState.dimmed);
+    if (bottomStrip?.isConnected) bottomStrip.replaceWith(bottomNext);
+    else document.body.appendChild(bottomNext);
+    bottomStrip = bottomNext;
+  } else if (bottomStrip?.isConnected) {
+    bottomStrip.remove();
+    bottomStrip = null;
+  }
+
+  if (topLayer > 0 && typeof topNext.showPopover === "function" && removeStripBackdrop()) {
     // Safari samples the frontmost element, and a dialog or popover sits above every z-index.
     // Shown last as a popover, the strip goes on top of them.
-    next.setAttribute("popover", "manual");
+    topNext.setAttribute("popover", "manual");
     try {
-      next.showPopover();
+      topNext.showPopover();
     } catch {
-      next.removeAttribute("popover");
+      topNext.removeAttribute("popover");
+    }
+    // Also show bottom strip as popover if it exists
+    if (bottomStrip) {
+      bottomStrip.setAttribute("popover", "manual");
+      try {
+        bottomStrip.showPopover();
+      } catch {
+        bottomStrip.removeAttribute("popover");
+      }
     }
   }
   if (options.syncThemeColor) syncThemeColor(state.color);
@@ -348,14 +396,20 @@ function isFading() {
 function update() {
   if (mountCount === 0) return;
   const next = readTopEdge();
+  const nextBottom = readBottomEdge();
   const nextTopLayer = topLayerElements(document).length;
-  const changed =
+  const topChanged =
     next.color !== state.color ||
     next.dimmed !== state.dimmed ||
     nextTopLayer !== topLayer ||
     !strip?.isConnected;
-  if (changed) {
+  const bottomChanged =
+    nextBottom.dimmed !== bottomState.dimmed ||
+    (nextBottom.dimmed &&
+      (nextBottom.color !== bottomState.color || !bottomStrip?.isConnected));
+  if (topChanged || bottomChanged) {
     state = next;
+    bottomState = nextBottom;
     topLayer = nextTopLayer;
     render();
     for (const listener of listeners) listener(state);
@@ -425,6 +479,7 @@ export function mountStatusBar(nextOptions: StatusBarOptions = {}) {
   if (typeof window !== "undefined") {
     stopWatching ??= watch();
     state = readTopEdge();
+    bottomState = readBottomEdge();
     topLayer = topLayerElements(document).length;
     render();
   }
@@ -435,6 +490,8 @@ export function mountStatusBar(nextOptions: StatusBarOptions = {}) {
       stopWatching = null;
       strip?.remove();
       strip = null;
+      bottomStrip?.remove();
+      bottomStrip = null;
       if (backdropSheet) {
         document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
           (sheet) => sheet !== backdropSheet,
