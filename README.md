@@ -1,6 +1,6 @@
 # @uiwwsw/ios-safari-status-bar
 
-Open a modal in iOS Safari 26 and the page darkens, but the status bar keeps the color of your header. Add one line and it darkens with the page. Safari also refreshes the top and bottom dim colors after scrolling with an overlay open.
+Open a modal in iOS Safari 26 and the page darkens, but the status bar keeps the color of your header. Add one line and it darkens with the page. After scrolling, the package refreshes the status bar color even when no overlay is open.
 
 ```tsx
 <IosStatusBarHost />

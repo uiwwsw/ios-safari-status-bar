@@ -1,5 +1,5 @@
 {
-  "description": "Keep the iOS Safari 26+ status bar and bottom toolbar in sync with modal dimming, even after scrolling. Supports opacity overlays, native dialogs, popovers, Radix, Vaul and Headless UI. npm: @uiwwsw/ios-safari-status-bar",
+  "description": "Restore the iOS Safari 26+ status bar color after scrolling and match both bars to modal dimming. Supports native dialogs, popovers, Radix, Vaul and Headless UI. npm: @uiwwsw/ios-safari-status-bar",
   "topics": [
     "ios",
     "safari",

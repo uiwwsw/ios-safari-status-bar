@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mountStatusBar } from "../dist/index.js";
 
-test("an unchanged overlay refreshes both Safari tints after scrolling", async (t) => {
+test("scrolling refreshes Safari tints with and without an overlay", async (t) => {
   const strips = [];
   const layer = (backgroundColor, bottom) => ({
     backgroundColor, opacity: "1", hasAttribute: () => false,
@@ -48,6 +48,17 @@ test("an unchanged overlay refreshes both Safari tints after scrolling", async (
       assert.notEqual(strips[1], bottom);
       assert.ok(strips[0].style.cssText.includes("background-color:rgb(128, 108, 39)"));
       assert.ok(strips[1].style.cssText.includes("background-color:rgb(126, 125, 123)"));
+    }
+
+    // The first scroll clears the dim. The next one must refresh the unchanged header.
+    overlay.backgroundColor = "transparent";
+    for (let i = 0; i < 2; i++) {
+      const [top] = strips;
+      view.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      assert.equal(strips.length, 1);
+      assert.notEqual(strips[0], top);
+      assert.ok(strips[0].style.cssText.includes("background-color:#ffd84d"));
     }
   } finally {
     stop();
