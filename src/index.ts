@@ -413,7 +413,7 @@ function update(force = false) {
     topLayer = nextTopLayer;
     render();
     for (const listener of listeners) listener(state);
-  } else if (force && (state.dimmed || bottomState.dimmed)) {
+  } else if (force) {
     render();
   }
   // Follow a fade frame by frame so the status bar changes along with the dim.
@@ -467,11 +467,11 @@ function watch() {
   const controller = new AbortController();
   let resampleTimer: ReturnType<typeof setTimeout> | null = null;
   const resample = () => {
-    if (mountCount > 0 && (state.dimmed || bottomState.dimmed)) update(true);
+    if (mountCount > 0) update(true);
   };
   const scheduleResample = () => {
     if (resampleTimer) clearTimeout(resampleTimer);
-    if (state.dimmed || bottomState.dimmed) resampleTimer = setTimeout(resample, 150);
+    resampleTimer = setTimeout(resample, 150);
   };
   for (const view of [window, window.visualViewport]) {
     if (!view) continue;
