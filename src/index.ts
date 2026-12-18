@@ -393,7 +393,7 @@ function isFading() {
   );
 }
 
-function update() {
+function update(force = false) {
   if (mountCount === 0) return;
   const next = readTopEdge();
   const nextBottom = readBottomEdge();
@@ -413,6 +413,8 @@ function update() {
     topLayer = nextTopLayer;
     render();
     for (const listener of listeners) listener(state);
+  } else if (force && (state.dimmed || bottomState.dimmed)) {
+    render();
   }
   // Follow a fade frame by frame so the status bar changes along with the dim.
   if (isFading()) refreshStatusBar();
@@ -422,7 +424,7 @@ function update() {
 export function refreshStatusBar() {
   if (typeof window === "undefined" || mountCount === 0) return;
   cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(update);
+  frame = requestAnimationFrame(() => update());
 }
 
 function watch() {
@@ -460,9 +462,29 @@ function watch() {
     "animationcancel",
   ] as const;
   for (const name of events) window.addEventListener(name, schedule, { capture: true, passive: true });
+
+  // Safari can reset both tints after its toolbar expands even when sampled colors are unchanged.
+  const controller = new AbortController();
+  let resampleTimer: ReturnType<typeof setTimeout> | null = null;
+  const resample = () => {
+    if (mountCount > 0 && (state.dimmed || bottomState.dimmed)) update(true);
+  };
+  const scheduleResample = () => {
+    if (resampleTimer) clearTimeout(resampleTimer);
+    if (state.dimmed || bottomState.dimmed) resampleTimer = setTimeout(resample, 150);
+  };
+  for (const view of [window, window.visualViewport]) {
+    if (!view) continue;
+    for (const name of ["scroll", "resize", "scrollend"] as const) {
+      view.addEventListener(name, scheduleResample, { capture: true, passive: true, signal: controller.signal });
+    }
+  }
+
   return () => {
     observer.disconnect();
     for (const name of events) window.removeEventListener(name, schedule, { capture: true });
+    controller.abort();
+    if (resampleTimer) clearTimeout(resampleTimer);
     cancelAnimationFrame(frame);
   };
 }

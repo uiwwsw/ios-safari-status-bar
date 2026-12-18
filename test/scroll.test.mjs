@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mountStatusBar } from "../dist/index.js";
+
+test("an unchanged overlay refreshes both Safari tints after scrolling", async (t) => {
+  const strips = [];
+  const layer = (backgroundColor, bottom) => ({
+    backgroundColor, opacity: "1", hasAttribute: () => false,
+    getBoundingClientRect: () => ({ top: 0, bottom, left: 0, right: 400 }),
+  });
+  const overlay = layer("rgba(0, 0, 0, 0.5)", 800);
+  const header = layer("#ffd84d", 52);
+  const body = layer("#fbfaf6", 800);
+  body.appendChild = (node) => strips.push(node);
+  const view = Object.assign(new EventTarget(), {
+    innerWidth: 400, innerHeight: 800, getComputedStyle: (el) => el,
+    visualViewport: new EventTarget(),
+  });
+  const doc = {
+    body, documentElement: body, defaultView: view,
+    querySelectorAll: () => [],
+    elementsFromPoint: () => [overlay, header, body],
+    createElement: () => ({
+      style: {}, isConnected: true, setAttribute() {},
+      replaceWith(next) { strips[strips.indexOf(this)] = next; },
+      remove() { strips.splice(strips.indexOf(this), 1); },
+    }),
+  };
+  const globals = {
+    window: view, document: doc,
+    MutationObserver: class { observe() {} disconnect() {} },
+    requestAnimationFrame: (fn) => setTimeout(fn, 0),
+    cancelAnimationFrame: clearTimeout,
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    globalThis[key] = value;
+    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
+  }
+  const stop = mountStatusBar({ syncThemeColor: false });
+  try {
+    for (const [target, event] of [[view, "scroll"], [view.visualViewport, "resize"]]) {
+      const [top, bottom] = strips;
+      target.dispatchEvent(new Event(event));
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      assert.equal(strips.length, 2);
+      assert.notEqual(strips[0], top);
+      assert.notEqual(strips[1], bottom);
+      assert.ok(strips[0].style.cssText.includes("background-color:rgb(128, 108, 39)"));
+      assert.ok(strips[1].style.cssText.includes("background-color:rgb(126, 125, 123)"));
+    }
+  } finally {
+    stop();
+  }
+  assert.equal(strips.length, 0);
+});

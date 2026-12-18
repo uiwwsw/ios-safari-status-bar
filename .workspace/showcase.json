@@ -8,7 +8,7 @@
   "symbol": "▔",
   "color": "#0090e2",
   "summary": "모달이 뜨면 iOS Safari 상태바도 같이 어두워진다",
-  "description": "iOS Safari 26부터 상태바 색은 화면 맨 위 고정 요소에서 정해지고, 모달이 떠도 바뀌지 않는다. 루트에 한 줄을 넣으면 지금 쓰는 모달 라이브러리 그대로 상태바와 하단 도구 막대가 화면과 같이 어두워지고, opacity overlay까지 반영해 스크롤 후 헤더 색이 자연스럽게 복구되는 npm 패키지(@uiwwsw/ios-safari-status-bar).",
+  "description": "모달이 열리면 배경의 투명도를 반영해 iOS Safari 상태바와 하단 도구 막대의 색을 각각 맞춥니다. 스크롤 후 주소창이 다시 펼쳐질 때도 두 영역에 색을 다시 적용합니다. npm 패키지 @uiwwsw/ios-safari-status-bar는 Radix, Vaul, Headless UI와 기본 다이얼로그, 팝오버를 지원합니다.",
   "features": [
     "지금 쓰는 모달 그대로: Radix, Vaul, Headless UI",
     "기본 dialog와 popover의 backdrop도",
