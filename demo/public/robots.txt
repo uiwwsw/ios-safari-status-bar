@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ios-safari-status-bar.vercel.app/sitemap.xml
