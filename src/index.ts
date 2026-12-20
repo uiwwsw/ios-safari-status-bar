@@ -234,12 +234,17 @@ function readEdgeColors(doc: Document, bottom: boolean) {
   const before = (bottom ? lastBottomPageStack : lastPageStack).get(doc) ?? [];
   // Keep the pre-sheet stack even if a sticky header briefly leaves the viewport.
   const pageLocked = view.getComputedStyle(doc.body).pointerEvents === "none";
+  // Safari may report just the canvas during a status-bar jump to the top.
+  const canvasOnly = !bottom && view.scrollY <= 0 &&
+    page.every((el) => el === doc.body || el === doc.documentElement);
   const hidden = before.filter(
     (element) =>
       element.isConnected &&
       !page.includes(element) &&
       covers(element) &&
       (modalOpen ||
+        (canvasOnly && view.getComputedStyle(element).position === "fixed" &&
+          view.getComputedStyle(element).visibility === "visible") ||
         element.closest("[inert]") !== null ||
         view.getComputedStyle(element).pointerEvents === "none"),
   );
@@ -247,7 +252,8 @@ function readEdgeColors(doc: Document, bottom: boolean) {
     (bottom ? lastBottomPageStack : lastPageStack).set(doc, page);
   } else {
     const kept = before.filter((element) => page.includes(element) || hidden.includes(element));
-    page = [...page.filter((element) => !before.includes(element)), ...kept];
+    const added = page.filter((element) => !before.includes(element));
+    page = canvasOnly ? [...kept, ...added] : [...added, ...kept];
   }
   const background = (element: Element) =>
     withOpacity(view.getComputedStyle(element).backgroundColor, paintedOpacity(element, view));
@@ -469,7 +475,11 @@ function watch() {
   const resample = () => {
     if (mountCount > 0) update(true);
   };
+  let awayFromTop = window.scrollY > 0;
   const scheduleResample = () => {
+    // Repaint on arrival as well as after the toolbar settles.
+    if (awayFromTop && window.scrollY <= 0) resample();
+    awayFromTop = window.scrollY > 0;
     if (resampleTimer) clearTimeout(resampleTimer);
     resampleTimer = setTimeout(resample, 150);
   };
