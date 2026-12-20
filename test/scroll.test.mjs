@@ -60,6 +60,23 @@ test("scrolling refreshes Safari tints with and without an overlay", async (t) =
       assert.notEqual(strips[0], top);
       assert.ok(strips[0].style.cssText.includes("background-color:#ffd84d"));
     }
+    // A status bar tap returns to zero while hit testing briefly sees only the page.
+    Object.assign(header, { position: "fixed", visibility: "visible", isConnected: true, closest: () => null });
+    view.scrollY = 600;
+    view.dispatchEvent(new Event("scroll"));
+    const previous = strips[0];
+    view.scrollY = 0;
+    doc.elementsFromPoint = () => [body];
+    view.dispatchEvent(new Event("scroll"));
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.notEqual(strips[0], previous);
+    assert.match(strips[0].style.cssText, /background-color:#ffd84d/);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    assert.match(strips[0].style.cssText, /background-color:#ffd84d/);
+    header.isConnected = false;
+    view.dispatchEvent(new Event("scrollend"));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    assert.match(strips[0].style.cssText, /background-color:#fbfaf6/);
   } finally {
     stop();
   }
