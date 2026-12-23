@@ -60,8 +60,32 @@ test("scrolling refreshes Safari tints with and without an overlay", async (t) =
       assert.notEqual(strips[0], top);
       assert.ok(strips[0].style.cssText.includes("background-color:#ffd84d"));
     }
-    // A status bar tap returns to zero while hit testing briefly sees only the page.
+
+    // Safari shifts fixed boxes out of the hit test during a bounce at either end.
     Object.assign(header, { position: "fixed", visibility: "visible", isConnected: true, closest: () => null });
+    body.scrollHeight = 1600;
+    const scrollTo = async (y, offset = 0) => {
+      view.scrollY = y;
+      header.getBoundingClientRect = () => ({ top: offset, bottom: offset + 52, left: 0, right: 400 });
+      doc.elementsFromPoint = () => offset ? [body] : [header, body];
+      view.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      assert.ok(strips[0].style.cssText.includes(`background-color:${header.backgroundColor}`), `scrollY=${y}`);
+      if (offset) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        assert.match(strips[0].style.cssText, /background-color:#ffd84d/);
+      }
+    };
+    await scrollTo(800);
+    await scrollTo(990, -190);
+    await scrollTo(400);
+    await scrollTo(-120, 120);
+    header.backgroundColor = "#ff0000";
+    await scrollTo(0);
+    header.backgroundColor = "#ffd84d";
+    await scrollTo(100);
+
+    // A status bar tap returns to zero while hit testing briefly sees only the page.
     view.scrollY = 600;
     view.dispatchEvent(new Event("scroll"));
     const previous = strips[0];
