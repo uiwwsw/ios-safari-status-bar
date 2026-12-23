@@ -401,6 +401,13 @@ function isFading() {
 
 function update(force = false) {
   if (mountCount === 0) return;
+  // Safari can report the canvas instead of the fixed header during rubber banding
+  // at either end. Normal scroll events sample again on return; 1px is rounding tolerance.
+  const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight) + 1;
+  if (window.scrollY < 0 || window.scrollY > maxScrollY) {
+    if (isFading()) refreshStatusBar();
+    return;
+  }
   const next = readTopEdge();
   const nextBottom = readBottomEdge();
   const nextTopLayer = topLayerElements(document).length;
