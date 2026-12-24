@@ -6,8 +6,8 @@
   "en": "iOS Safari Status Bar",
   "category": "개발 도구",
   "symbol": "▔",
-  "color": "#0090e2",
-  "summary": "모달이 뜨면 iOS Safari 상태바도 같이 어두워진다",
+  "color": "#ffd84d",
+  "summary": "모달을 열고 iOS Safari 상태바 색이 어떻게 바뀌는지 비교한다",
   "description": "모달이 열리면 배경의 투명도에 맞춰 iOS Safari 상태바와 하단 도구 막대가 함께 어두워집니다. 아래로 스크롤했다가 맨 위로 돌아와 화면이 튕길 때도 상태바는 헤더 색을 유지합니다.",
   "features": [
     "지금 쓰는 모달 그대로: Radix, Vaul, Headless UI",

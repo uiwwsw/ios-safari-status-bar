@@ -27,15 +27,15 @@ function Readout({ sync }: { sync: boolean }) {
   if (!sync) {
     return (
       <p className="readout">
-        <span className="swatch swatch-off" />
-        Sync is off. Safari keeps the header color when a modal opens.
+        <span className="swatch swatch-off" aria-hidden="true" />
+        <span>Sync is off. Safari keeps the header color when a modal opens.</span>
       </p>
     );
   }
   return (
     <p className="readout">
-      <span className="swatch" style={{ backgroundColor: state.color }} />
-      Status bar: <code>{state.color}</code>
+      <span className="swatch" style={{ backgroundColor: state.color }} aria-hidden="true" />
+      <code><span className="visually-hidden">Status bar: </span>{state.color}</code>
       {state.dimmed ? " (dimmed)" : ""}
     </p>
   );
@@ -92,23 +92,26 @@ export function App() {
       </header>
 
       <main>
-        <h1>Open a modal and look at the top of your phone.</h1>
-        <p className="lead">
-          iOS Safari 26 colors the status bar from the header and keeps that color while the page
-          darkens under a modal. With sync on, the status bar darkens too. Turn it off to compare.
-        </p>
-        <Readout sync={sync} />
-
-        <ul className="list">
-          {MODALS.map((modal) => (
-            <li key={modal.id}>
-              <button type="button" className="row" onClick={() => setOpen(modal.id)}>
-                <span className="row-name">{modal.name}</span>
-                <span className="row-detail">{modal.detail}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="comparison">
+          <div>
+            <h1>Open a modal and look at the top of your phone.</h1>
+            <p className="lead">
+              iOS Safari 26 colors the status bar from the header and keeps that color while the page
+              darkens under a modal. With sync on, the status bar darkens too. Turn it off to compare.
+            </p>
+            <Readout sync={sync} />
+          </div>
+          <ul className="list">
+            {MODALS.map((modal) => (
+              <li key={modal.id}>
+                <button type="button" className="row" onClick={() => setOpen(modal.id)}>
+                  <span className="row-name">{modal.name}</span>
+                  <span className="row-detail">{modal.detail}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <h2>Add it to your app</h2>
         <pre>

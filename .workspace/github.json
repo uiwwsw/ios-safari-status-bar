@@ -1,5 +1,5 @@
 {
-  "description": "Keep the iOS Safari 26+ status bar matched to the header when scrolling back to the top. Dim both bars with native dialogs, popovers, Radix, Vaul and Headless UI. npm: @uiwwsw/ios-safari-status-bar",
+  "description": "Keep the iOS Safari 26+ status bar matched to the header when scrolling back to the top. Compare the live color readout with sync on or off for native dialogs, popovers, Radix, Vaul and Headless UI. npm: @uiwwsw/ios-safari-status-bar",
   "topics": [
     "ios",
     "safari",
